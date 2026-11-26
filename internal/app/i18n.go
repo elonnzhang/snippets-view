@@ -42,7 +42,7 @@ func applyLang(args []string) {
 			}
 			l, ok := parseLang(v)
 			if !ok {
-				fmt.Fprintf(os.Stderr, "otty-snippets-view: unsupported --lang %q (use en or cn)\n", v)
+				fmt.Fprintf(os.Stderr, "snippets-view: unsupported --lang %q (use en or cn)\n", v)
 				os.Exit(2)
 			}
 			lang = l
@@ -126,7 +126,7 @@ var dict = map[string][2]string{
 	"snip.new":           {"✓ created \"%s\"", "✓ 已新建「%s」"},
 	"snip.saved":         {"✓ saved \"%s\"", "✓ 已保存「%s」"},
 	"refreshed":          {"✓ refreshed", "✓ 已刷新"},
-	"foreign":            {"✗ has unknown fields — edit it in Otty's Recipes", "✗ 含未知字段，请在 Otty 的 Recipes 里编辑"},
+	"foreign":            {"✗ has unknown fields — edit the file by hand", "✗ 含未知字段，请手动编辑文件"},
 
 	"form.edit":      {"Edit snippet", "编辑 snippet"},
 	"form.new":       {"New snippet → %s", "新建 snippet → %s"},
@@ -161,6 +161,8 @@ var dict = map[string][2]string{
 	"color.clear":    {"No color", "无颜色"},
 	"color.none":     {"✗ select a snippet or group first", "✗ 先选中一个 snippet 或分组"},
 	"ctx.rename":     {"Rename", "重命名"},
+	"migrated":       {"✓ moved your groups and snippets to %s", "✓ 分组和 snippet 已迁移到 %s"},
+	"migrate.failed": {"✗ moving data to ~/.config/snippets-view failed: %v", "✗ 迁移数据到 ~/.config/snippets-view 失败: %v"},
 	"send.ran":       {"✓ ran", "✓ 已执行"},
 	"send.filled":    {"✓ filled in", "✓ 已填入"},
 	"copy.failed":    {"✗ copy failed: %v", "✗ 复制失败: %v"},

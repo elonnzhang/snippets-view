@@ -1,16 +1,16 @@
-# Herdr plugin for otty-snippets-view
+# Herdr plugin for snippets-view
 
-Runs the same program as a Herdr pane, so Otty's snippet recipes are one keypress away in Herdr: pick a snippet, press `⏎`, and it is typed into the pane the sidebar was opened from.
+Runs the same program as a Herdr pane, so your snippets are one keypress away in Herdr: pick a snippet, press `⏎`, and it is typed into the pane the sidebar was opened from.
 
 Herdr has no plugin API for placing a widget inside its own sidebar, so the plugin opens a narrow split pane beside the current one. `split` is the closest thing Herdr offers.
 
 ## Install from GitHub
 
 ```sh
-herdr plugin install elonnzhang/otty-snippets-view/herdr-plugin
+herdr plugin install elonnzhang/snippets-view/plugins/herdr
 ```
 
-The subdirectory matters: the repository root holds the Go program, the plugin manifest lives in `herdr-plugin/`. `plugin install` runs the manifest's `[[build]]` step (`build.sh`), so installing needs a Go toolchain on the machine. The checkout stays under `~/.config/herdr/plugins/github-installations/`; add `--ref v1.1.0` to pin a release.
+The subdirectory matters: the repository root holds the Go program, the plugin manifest lives in `plugins/herdr/`. `plugin install` runs the manifest's `[[build]]` step (`build.sh`), so installing needs a Go toolchain on the machine. The checkout stays under `~/.config/herdr/plugins/github-installations/`; add `--ref v1.1.0` to pin a release.
 
 Then bind a key to the plugin action and reload the config:
 
@@ -34,7 +34,7 @@ herdr plugin pane open --plugin local.otty-snippets --entrypoint snippets \
 ## Install from a local checkout
 
 ```sh
-herdr plugin link /path/to/otty-snippets-view/herdr-plugin
+herdr plugin link /path/to/otty-snippets-view/plugins/herdr
 ```
 
 `plugin link` does not run build commands; `run.sh` builds on first use instead.
@@ -49,12 +49,12 @@ A new installation directory replaces the old one. The running pane keeps its ol
 
 ## Behaviour
 
-- The pane runs `run.sh`: it builds `..` into `.build/` when the binary is missing or older than a `.go` file, then execs it. A failed build keeps the previous binary; without one, the pane stays open for ten seconds so the error is readable.
+- The pane runs `run.sh`: it builds the repository root (`../..`) into `.build/` when the binary is missing or older than a `.go` file, then execs it. A failed build keeps the previous binary; without one, the pane stays open for ten seconds so the error is readable.
 - `build.sh` needs Go on `PATH`. If Go is missing but a binary already exists in `.build/`, it keeps that binary instead of failing.
 - `HERDR_PANE_ID` is set, so the program draws inline instead of using the alternate screen: it behaves like a column, and closing the pane does not disturb the tab.
 - `⏎` runs the snippet in the pane the plugin was invoked for; `o` only fills it in. The target comes from Herdr's invocation context (`focused_pane_id`), never the plugin's own pane. `SNIPPETS_TARGET_PANE` overrides it.
 - Everything else works as in Otty: groups, nested groups, search, auto-grouping by `[group]-name`, English/Chinese UI (`--lang`, or `SNIPPETS_LANG`).
-- The data is shared with the Otty view: `~/.config/otty/recipes` for snippets and `~/.config/otty/views/otty-snippets-view/groups.json` for groups. A GitHub install does not bring your recipes along; it reads the local ones.
+- The data is shared with every other host: snippets in `~/.config/snippets-view/recipes`, groups in `~/.config/snippets-view/groups.json`. A GitHub install does not bring your snippets along; it reads the local ones, and on first start copies Otty's text snippets in once (see "Moving from otty-snippets-view" in the main README).
 
 ## Layout notes
 

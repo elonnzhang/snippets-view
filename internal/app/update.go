@@ -18,11 +18,17 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.formLayout() // the box and the body window follow the terminal
 		}
 	case tickMsg:
-		// Pick up snippets added or edited in Otty's own Recipes settings.
+		// Pick up snippet files added or edited outside the view.
 		if m.mode == modeNormal && m.drag == nil && !m.resizing && signature() != m.sig {
 			m.reload()
 		}
-		return m, tick()
+		return m, tea.Batch(tick(), watchFocus())
+	case layoutMsg:
+		return m, tea.Batch(watchFocus(), waitLayout(m.layoutCh))
+	case focusMsg:
+		if msg != "" {
+			m.lastPane = string(msg)
+		}
 	case tea.KeyMsg:
 		if msg.Type == tea.KeyCtrlC {
 			return m, tea.Quit

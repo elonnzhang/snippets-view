@@ -24,10 +24,10 @@ import (
 const initUsage = `Write or remove this binary's entry in Otty's details-view list.
 
 Usage:
-  otty-snippets-view init [flags]
+  snippets-view init [flags]
 
 Only the entry for this binary (id="snippets", or a command that runs
-otty-snippets-view) is changed; the other details views are kept as they are.
+snippets-view or otty-snippets-view) is changed; the other details views are kept as they are.
 
   --lang en|cn       language for the view's command (default: keep the current one)
   --print            print the details-view list that would be written, and exit
@@ -37,11 +37,14 @@ otty-snippets-view) is changed; the other details views are kept as they are.
 `
 
 const usage = `Usage:
-  otty-snippets-view              open the view (Otty's details panel or a Herdr pane)
-  otty-snippets-view init [flags] write or remove Otty's details-view entry
-  otty-snippets-view --version    print the build version
+  snippets-view              open the view (Otty's details panel, a Herdr, Rex or Tern pane)
+  snippets-view init [flags] write or remove Otty's details-view entry
+  snippets-view migrate      move data from the Otty-era folders to ~/.config/snippets-view
+  snippets-view rex install  add the Rex action "snippets" (also: uninstall)
+  snippets-view tern install add the Tern command "Snippets" (also: uninstall)
+  snippets-view --version    print the build version
 
-Run "otty-snippets-view init -h" for the init flags.
+Run "snippets-view init -h" for the init flags.
 `
 
 // errHelp tells runInit that the usage was already handled.
@@ -103,7 +106,7 @@ func resetDetailsView(o initOpts, views []string) error {
 		}
 	}
 	if len(rest) == len(views) {
-		fmt.Println("details-view has no entry for otty-snippets-view")
+		fmt.Println("details-view has no entry for snippets-view")
 		return nil
 	}
 	if o.print {
@@ -113,7 +116,7 @@ func resetDetailsView(o initOpts, views []string) error {
 	if err := writeDetailsViews(o.configFile, rest); err != nil {
 		return err
 	}
-	fmt.Println("removed the otty-snippets-view entry from details-view")
+	fmt.Println("removed the snippets-view entry from details-view")
 	noteKept(views)
 	reloadOtty(o)
 	return nil
@@ -271,9 +274,10 @@ func configLang(l string) string {
 }
 
 // detailsViewOurs reports whether a details-view entry is this tool's, matched
-// the same ways install.sh does.
+// the same ways install.sh does. "snippets-view" also matches the binary's
+// old name, otty-snippets-view.
 func detailsViewOurs(v string) bool {
-	return strings.Contains(v, "otty-snippets-view") || strings.Contains(v, `id="snippets"`)
+	return strings.Contains(v, "snippets-view") || strings.Contains(v, `id="snippets"`)
 }
 
 // currentLang is the language the current entry's command passes, "en" when it
@@ -289,9 +293,11 @@ func currentLang(v string) string {
 	return "en"
 }
 
-// commandFor is the command Otty should run: this binary, by the path it was
-// started from with symlinks resolved, and the language flag.
-func commandFor(lang string) string {
+// commandFor is the command Otty should run: this binary and the language flag.
+func commandFor(lang string) string { return selfPath() + " --lang " + lang }
+
+// selfPath is this binary, by the path it was started from with symlinks resolved.
+func selfPath() string {
 	exe, err := os.Executable()
 	if err != nil || exe == "" {
 		exe = os.Args[0]
@@ -299,7 +305,7 @@ func commandFor(lang string) string {
 	if p, err := filepath.EvalSymlinks(exe); err == nil && p != "" {
 		exe = p
 	}
-	return exe + " --lang " + lang
+	return exe
 }
 
 // tomlString quotes s as a TOML basic string.

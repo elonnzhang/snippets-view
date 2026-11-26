@@ -28,7 +28,7 @@ func (m *model) drop(sid, gid string) {
 
 func (m *model) send(run bool) {
 	if s := m.curSnip(); s != nil {
-		m.say(sendSnippet(*s, run))
+		m.say(sendSnippet(*s, run, m.lastPane))
 	}
 }
 

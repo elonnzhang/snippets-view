@@ -3,7 +3,7 @@
 /otty-snippets-view.bak
 /.version
 /dist/
-/herdr-plugin/.build/
+/plugins/herdr/.build/
 *.new
 
 # Local state, not source

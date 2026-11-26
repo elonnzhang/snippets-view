@@ -2,7 +2,7 @@
 
 ## 1. 数据：以宿主为准，不另起炉灶
 
-- **单一真相源**：Snippet 直接读写 Otty 的 recipe 文件（`~/.config/otty/recipes/*.ottyrecipe`），不维护第二份数据。
+- **单一真相源**：Snippet 存在自己的目录 `~/.config/snippets-view/recipes/*.ottyrecipe`，沿用 Otty 的 recipe 格式，所有宿主共用这一份；Otty 的 recipe 只在第一次启动时复制一次。
 - **派生状态放本地**：分组、手动归属、颜色和 UI 状态存在 `groups.json`；丢了只丢组织关系，不丢 snippet。
 - **安全第一**：写入必须原子（写临时文件再 rename）；未知字段原样保留、不擅自改写；删除是移入 `trash/`，不物理抹除。
 - **被动感知**：定时比对目录签名自动重载，不在用户操作（如拖拽）时重载。

@@ -1,4 +1,4 @@
-module github.com/elonnzhang/otty-snippets-view
+module github.com/elonnzhang/snippets-view
 
 go 1.27.2
 

@@ -1,0 +1,6 @@
+schema = 1
+id = "snippets-view"
+name = "Snippets"
+version = "0.1.0"
+description = "Open snippets-view beside the focused block, or go to / close the open one."
+window = "window.luau"

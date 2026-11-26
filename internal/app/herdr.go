@@ -1,18 +1,12 @@
 package app
 
-// Herdr adapter.
+// Herdr adapter (host.go lists every host).
 //
-// The program serves two hosts:
-//
-//   - Otty's details panel (no Herdr environment): full-screen, snippets go to
-//     the focused Otty pane through `otty pane send-text`.
-//   - A Herdr plugin pane (HERDR_PANE_ID is set, started by herdr-plugin/run.sh):
-//     drawn inline so it reads as a sidebar column, and snippets go to the pane
-//     Herdr invoked the plugin for.
-//
-// Everything host-specific lives here; the UI code is shared. Herdr's own Go
-// bindings are deliberately not imported: shelling out to the CLI costs nothing
-// at startup and adds no dependency to the binary.
+// A Herdr plugin pane (HERDR_PANE_ID is set, started by plugins/herdr/run.sh) is
+// drawn inline so it reads as a sidebar column, and snippets go to the pane
+// Herdr invoked the plugin for. Herdr's own Go bindings are deliberately not
+// imported: shelling out to the CLI costs nothing at startup and adds no
+// dependency to the binary.
 
 import (
 	"encoding/json"

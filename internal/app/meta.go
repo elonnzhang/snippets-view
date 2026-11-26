@@ -330,10 +330,9 @@ func expand(text string) string {
 		"{{time}}", now.Format("15:04:05"), "{{cursor}}", "").Replace(text)
 }
 
-func sendSnippet(s Snippet, run bool) string {
-	if inHerdr() {
-		return sendSnippetHerdr(s, run)
-	}
+// sendSnippetOtty types into the focused Otty pane, or through Herdr when that
+// pane runs a Herdr client.
+func sendSnippetOtty(s Snippet, run bool) string {
 	pane := focusedPane()
 	if pane == "" {
 		return tr("send.nopane")

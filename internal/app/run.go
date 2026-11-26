@@ -1,7 +1,9 @@
 package app
 
 import (
+	"context"
 	"fmt"
+	"os"
 	"runtime/debug"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -13,6 +15,12 @@ import (
 func Run(args []string) error {
 	if len(args) > 0 && args[0] == "init" {
 		return runInit(args[1:])
+	}
+	if len(args) > 0 && args[0] == "migrate" {
+		return runMigrate()
+	}
+	if len(args) > 0 && (args[0] == "rex" || args[0] == "tern") {
+		return runPlugin(args[0], args[1:])
 	}
 	if wantsVersion(args) {
 		fmt.Println(version())
@@ -29,7 +37,21 @@ func Run(args []string) error {
 		// where the alternate screen would erase everything around it.
 		opts = append(opts, tea.WithAltScreen())
 	}
-	_, err := tea.NewProgram(newModel(), opts...).Run()
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()            // ends the Rex or Tern event stream with the view
+	done, merr := migrate() // before newModel reads the data
+	m := newModel()
+	m.layoutCh = layoutEvents(ctx)
+	// The Rex action and the Tern command name the block they were run from:
+	// the target until focus moves elsewhere.
+	m.lastPane = os.Getenv("SNIPPETS_START_PANE")
+	switch {
+	case merr != nil:
+		m.say(fmt.Sprintf(tr("migrate.failed"), merr))
+	case len(done) > 0:
+		m.say(fmt.Sprintf(tr("migrated"), viewDir()))
+	}
+	_, err := tea.NewProgram(m, opts...).Run()
 	return err
 }
 
@@ -75,5 +97,5 @@ func version() string {
 			v += "-" + rev[:7]
 		}
 	}
-	return "otty-snippets-view " + v
+	return "snippets-view " + v
 }

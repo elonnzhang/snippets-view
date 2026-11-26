@@ -27,18 +27,23 @@ type Snippet struct {
 
 func home() string { h, _ := os.UserHomeDir(); return h }
 
+// recipesDir holds the snippets, in Otty's recipe format so Otty can read
+// them. OTTY_RECIPES_DIR is the variable's older name.
 func recipesDir() string {
-	if d := os.Getenv("OTTY_RECIPES_DIR"); d != "" {
-		return d
+	for _, k := range []string{"SNIPPETS_RECIPES_DIR", "OTTY_RECIPES_DIR"} {
+		if d := os.Getenv(k); d != "" {
+			return d
+		}
 	}
-	return filepath.Join(home(), ".config/otty/recipes")
+	return filepath.Join(viewDir(), "recipes")
 }
 
+// viewDir holds groups.json, trash/ and, by default, recipes/.
 func viewDir() string {
 	if d := os.Getenv("SNIPPETS_HOME"); d != "" {
 		return d
 	}
-	return filepath.Join(home(), ".config/otty/views/otty-snippets-view")
+	return filepath.Join(home(), ".config/snippets-view")
 }
 
 func recipePath(id string) string { return filepath.Join(recipesDir(), id+recipeExt) }

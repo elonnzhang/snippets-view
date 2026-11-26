@@ -17,7 +17,7 @@ func TestWantsVersion(t *testing.T) {
 		}
 	}
 	// The version is never empty, and names the command either way.
-	if v := version(); !strings.HasPrefix(v, "otty-snippets-view ") || len(v) <= len("otty-snippets-view ") {
+	if v := version(); !strings.HasPrefix(v, "snippets-view ") || len(v) <= len("snippets-view ") {
 		t.Fatalf("version = %q", v)
 	}
 }

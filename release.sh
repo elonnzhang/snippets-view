@@ -5,7 +5,7 @@
 #
 #   ./release.sh            # vet + test + build + refresh the view
 #   ./release.sh --fast     # skip vet/test
-#   ./release.sh --tag      # also build dist/otty-snippets-view.zip for a release
+#   ./release.sh --tag      # also build dist/snippets-view.zip for a release
 #
 # The steps are install.sh's: `sh install.sh --from dev` does the build and the
 # view work. This script only adds the checks and the release zip.
@@ -40,11 +40,11 @@ if [ "$zip" = 1 ]; then
   mkdir -p dist
   CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/arm64 .
   CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/amd64 .
-  lipo -create dist/arm64 dist/amd64 -output dist/otty-snippets-view
+  lipo -create dist/arm64 dist/amd64 -output dist/snippets-view
   rm -f dist/arm64 dist/amd64
-  rm -f dist/otty-snippets-view.zip
-  ditto -c -k --keepParent dist/otty-snippets-view dist/otty-snippets-view.zip
-  ls -lh dist/otty-snippets-view.zip | sed 's/^/  /'
+  rm -f dist/snippets-view.zip
+  ditto -c -k --keepParent dist/snippets-view dist/snippets-view.zip
+  ls -lh dist/snippets-view.zip | sed 's/^/  /'
 fi
 
 step "install"

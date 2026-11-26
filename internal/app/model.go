@@ -98,6 +98,12 @@ type model struct {
 	form *form
 	// formMsg is why saving was refused, shown inside the form dialog.
 	formMsg string
+
+	// lastPane is the Rex or Tern pane last seen focused in the view's tab,
+	// where a snippet goes once the view itself has focus.
+	lastPane string
+	// layoutCh signals focus and layout changes in Rex or Tern; nil elsewhere.
+	layoutCh <-chan struct{}
 }
 
 type tickMsg time.Time
@@ -113,7 +119,7 @@ func newModel() *model {
 	return m
 }
 
-func (m *model) Init() tea.Cmd { return tick() }
+func (m *model) Init() tea.Cmd { return tea.Batch(tick(), watchFocus(), waitLayout(m.layoutCh)) }
 
 func (m *model) reload() {
 	m.snips, m.sig = loadSnippets(), signature()

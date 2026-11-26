@@ -1,8 +1,8 @@
 id = "local.otty-snippets"
-name = "Otty Snippets"
+name = "Snippets"
 version = "0.1.0"
 min_herdr_version = "0.9.0"
-description = "Text snippets from Otty's recipes, grouped, in a Herdr sidebar; press Enter to type one into the pane you came from."
+description = "Text snippets from snippets-view, grouped, in a Herdr sidebar; press Enter to type one into the pane you came from."
 platforms = ["macos"]
 
 [[build]]
