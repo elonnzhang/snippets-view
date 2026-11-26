@@ -182,10 +182,14 @@ else
   for a in "$ASSET" "$OLD_ASSET"; do
     url="https://github.com/$REPO/releases/download/$tag/$a"
     say "downloading $url"
-    if curl -fsSL --retry 2 -o "$tmp/release.zip" "$url"; then
+    # Check the status code: curl 8.14 exits 0 after a 404 when --retry is
+    # given, even with -f.
+    code=$(curl -sSL --retry 2 -o "$tmp/release.zip" -w '%{http_code}' "$url" 2>/dev/null || true)
+    if [ "$code" = 200 ] && [ -s "$tmp/release.zip" ]; then
       got=$a
       break
     fi
+    say "  not found (HTTP ${code:-error})"
   done
   [ -n "$got" ] || die "download failed: neither $ASSET nor $OLD_ASSET in release $tag"
   mkdir -p "$tmp/unpacked"
@@ -228,9 +232,17 @@ fi
 # the same as on its own first start, and never overwrites what is already there.
 # This runs with or without Otty: data from an Otty install carries over to Rex,
 # Tern or Herdr, which all read ~/.config/snippets-view.
-if [ -z "${SNIPPETS_HOME:-}" ]; then
+# A release from before the move has no migrate command (it would start the
+# view instead), and keeps using the old folder itself.
+can_migrate=0
+if "$bin" --help 2>/dev/null | grep -q '^  snippets-view migrate'; then
+  can_migrate=1
+fi
+if [ -z "${SNIPPETS_HOME:-}" ] && [ "$can_migrate" = 1 ]; then
   moved=$("$bin" migrate) || die "moving the data to $state failed; the old folder $legacy is untouched"
   printf '%s\n' "$moved" | sed 's/^/  /'
+elif [ "$can_migrate" = 0 ]; then
+  warn "$tag predates ~/.config/snippets-view; its data stays in $legacy until a newer release moves it"
 fi
 
 # views lists the pids of running copies of $bin, and of the Otty-era binary
@@ -351,7 +363,7 @@ fi
 # groups.json there means a view still running the old binary saved after the
 # move, and its changes would be lost. Without Otty config the folder stays, as
 # Otty may still point at the old binary.
-if [ -d "$legacy" ] && [ "$do_config" = 1 ] && [ -z "$config_file" ] && [ -z "${SNIPPETS_HOME:-}" ]; then
+if [ -d "$legacy" ] && [ "$can_migrate" = 1 ] && [ "$do_config" = 1 ] && [ -z "$config_file" ] && [ -z "${SNIPPETS_HOME:-}" ]; then
   leftovers() {
     for f in "$legacy"/.* "$legacy"/*; do
       [ -e "$f" ] || continue
@@ -376,10 +388,10 @@ fi
 # changes the terminal's own config, so it is left to the user.
 rex_cli="${REX_BIN_DIR:+$REX_BIN_DIR/rex}"
 [ -n "$rex_cli" ] || rex_cli="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
-if [ -x "$rex_cli" ] || [ -d /Applications/Rex.app ]; then
+if [ "$can_migrate" = 1 ] && { [ -x "$rex_cli" ] || [ -d /Applications/Rex.app ]; }; then
   say ""; say "Rex: run \`$bin rex install\` to open the view from a key (alt+cmd+s)."
 fi
-if command -v tern >/dev/null 2>&1 || [ -d /Applications/Tern.app ]; then
+if [ "$can_migrate" = 1 ] && { command -v tern >/dev/null 2>&1 || [ -d /Applications/Tern.app ]; }; then
   say ""; say "Tern: run \`$bin tern install\` to open the view from a key (ctrl+alt+s)."
 fi
 
